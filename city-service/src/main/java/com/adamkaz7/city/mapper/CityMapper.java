@@ -2,16 +2,11 @@ package com.adamkaz7.city.mapper;
 
 import com.adamkaz7.city.dto.CityDTO;
 import com.adamkaz7.city.dto.GeocodingResponseDTO;
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
-@Component
-public class CityMapper {
-    public CityDTO toCityDTO(GeocodingResponseDTO response) {
-        return new CityDTO(
-                response.name(),
-                response.address().country(),
-                Double.parseDouble(response.lat()),
-                Double.parseDouble(response.lon())
-        );
-    }
+@Mapper(componentModel = "spring")
+public interface CityMapper {
+    @Mapping(target = "country", source = "address.country")
+    CityDTO toCityDTO(GeocodingResponseDTO geocodingResponseDTO);
 }
