@@ -1,0 +1,44 @@
+package com.adamkaz7.info.service;
+
+import com.adamkaz7.info.client.ExchangeRateClient;
+import com.adamkaz7.info.client.WikipediaClient;
+import com.adamkaz7.info.dto.ExchangeRateDTO;
+import com.adamkaz7.info.dto.ExchangeRateResponseDTO;
+import com.adamkaz7.info.dto.InfoDTO;
+import com.adamkaz7.info.dto.WikipediaDTO;
+import com.adamkaz7.info.dto.WikipediaResponseDTO;
+import com.adamkaz7.info.mapper.ExchangeRateMapper;
+import com.adamkaz7.info.mapper.WikipediaMapper;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Currency;
+import java.util.Locale;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class InfoService {
+    private final WikipediaClient wikipediaClient;
+    private final ExchangeRateClient exchangeRateClient;
+    private final WikipediaMapper wikipediaMapper;
+    private final ExchangeRateMapper exchangeRateMapper;
+
+    public InfoDTO getInfo(String city, String countryCode) {
+        log.info("Fetching information for city: {}", city);
+        WikipediaResponseDTO wikipediaResponse = wikipediaClient.getWikipedia(city);
+        WikipediaDTO wikipediaDTO = wikipediaMapper.toDto(wikipediaResponse);
+        String currency = Currency.getInstance(
+                Locale.of("", countryCode.toUpperCase(Locale.ROOT))).getCurrencyCode();
+        if ("PLN".equals(currency)) {
+            return new InfoDTO(
+                    wikipediaDTO,
+                    new ExchangeRateDTO(LocalDate.now(), "PLN", "PLN", BigDecimal.ONE));
+        }
+        ExchangeRateResponseDTO exchangeRateResponse = exchangeRateClient.getExchangeRate(currency, "PLN");
+        return new InfoDTO(wikipediaDTO, exchangeRateMapper.toDto(exchangeRateResponse));
+    }
+}
