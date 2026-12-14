@@ -1,6 +1,20 @@
 spring:
   application:
     name: city-service
+  cloud:
+    openfeign:
+      client:
+        config:
+          geocoding:
+            default-request-headers:
+              User-Agent:
+                - city-info-aggregator/1.0
+            connect-timeout: 1000
+            read-timeout: 3000
 
 server:
   port: 8080
+
+geocoding:
+  api:
+    url: https://nominatim.openstreetmap.org

@@ -1,6 +1,21 @@
 spring:
   application:
     name: info-service
+  cloud:
+    openfeign:
+      client:
+        config:
+          wikipedia:
+            defaultRequestHeaders:
+              User-Agent: "CityInfoAggregator/1.0 (https://github.com/adamkaz7/city-info-aggregator)"
 
 server:
   port: 8082
+
+wikipedia:
+  api:
+    url: https://pl.wikipedia.org
+
+exchange-rate:
+  api:
+    url: https://api.frankfurter.dev
