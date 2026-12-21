@@ -1,6 +1,41 @@
 spring:
   application:
     name: info-service
+  cloud:
+    openfeign:
+      circuitbreaker:
+        enabled: true
+      client:
+        config:
+          default:
+            connect-timeout: 1000
+            read-timeout: 3000
+          wikipedia:
+            default-request-headers:
+              User-Agent:
+                - "CityInfoAggregator/1.0 (https://github.com/adamkaz7/city-info-aggregator)"
+    circuitbreaker:
+      resilience4j:
+        disable-thread-pool: true
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 4
+        minimum-number-of-calls: 4
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 2
+        ignore-exception-predicate: com.adamkaz7.info.exception.ClientErrorPredicate
 
 server:
   port: 8082
+
+wikipedia:
+  api:
+    url: https://pl.wikipedia.org
+
+exchange-rate:
+  api:
+    url: https://api.frankfurter.dev

@@ -1,0 +1,13 @@
+{
+  "title": "Berlin",
+  "description": "Stolica Niemiec",
+  "extract": "Berlin jest stolicą Niemiec.",
+  "thumbnail": {
+    "source": "https://example.org/berlin.jpg"
+  },
+  "content_urls": {
+    "desktop": {
+      "page": "https://pl.wikipedia.org/wiki/Berlin"
+    }
+  }
+}

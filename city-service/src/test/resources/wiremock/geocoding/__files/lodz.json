@@ -1,0 +1,11 @@
+[
+  {
+    "name": "Łódź",
+    "lat": "51.7592",
+    "lon": "19.4560",
+    "address": {
+      "country": "Polska",
+      "country_code": "pl"
+    }
+  }
+]
