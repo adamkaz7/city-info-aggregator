@@ -14,23 +14,22 @@ public class GeocodingErrorDecoder implements ErrorDecoder {
     @Override
     public Exception decode(String methodKey, Response response) {
         FeignException exception = FeignException.errorStatus(methodKey, response);
+        int status = response.status();
         log.warn("Geocoding client error. Method: {}, Status: {}", methodKey, response.status());
-        return switch (response.status()) {
-            case 403 -> new GeocodingClientException(
-                    "Geocoding API refused the request",
-                    HttpStatus.BAD_GATEWAY
-            );
-            case 429 -> new GeocodingClientException(
-                    "Geocoding API rate limit exceeded",
-                    HttpStatus.SERVICE_UNAVAILABLE
-            );
-            case 503 -> new RetryableException(
-                    response.status(),
+        if (status == 429 || (status >= 500 && status < 600)) {
+            return new RetryableException(
+                    status,
                     exception.getMessage(),
                     response.request().httpMethod(),
                     exception,
                     (Long) null,
                     response.request()
+            );
+        }
+        return switch (status) {
+            case 403 -> new GeocodingClientException(
+                    "Geocoding API refused the request",
+                    HttpStatus.BAD_GATEWAY
             );
             default -> new GeocodingClientException(
                     "Unexpected error occurred while communicating with geocoding API",

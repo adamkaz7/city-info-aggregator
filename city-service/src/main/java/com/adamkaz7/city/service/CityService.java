@@ -24,6 +24,6 @@ public class CityService {
         if (results.isEmpty()) {
             throw new CityNotFoundException(city);
         }
-        return cityMapper.toCityDTO(results.getFirst());
+        return cityMapper.toDto(results.getFirst());
     }
 }

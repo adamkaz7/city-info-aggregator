@@ -14,10 +14,19 @@ public class ExchangeRateErrorDecoder implements ErrorDecoder {
     @Override
     public Exception decode(String methodKey, Response response) {
         FeignException exception = FeignException.errorStatus(methodKey, response);
-
-        log.warn("Exchange rate client error. Method: {}, Status: {}",
-                methodKey, response.status());
-
+        int status = response.status();
+        log.warn("Exchange rate client error. Method: {}, Status: {}", methodKey, status);
+        if (status == 429 || (status >= 500 && status < 600)) {
+            return new RetryableException(
+                    status,
+                    exception.getMessage(),
+                    response.request().httpMethod(),
+                    exception,
+                    (Long) null,
+                    response.request()
+            );
+        }
+        log.warn("Exchange rate client error. Method: {}, Status: {}", methodKey, response.status());
         return switch (response.status()) {
             case 403 -> new ExchangeRateClientException(
                     "Exchange rate API refused the request",
@@ -26,18 +35,6 @@ public class ExchangeRateErrorDecoder implements ErrorDecoder {
             case 404 -> new ExchangeRateClientException(
                     "Exchange rate not found",
                     HttpStatus.NOT_FOUND
-            );
-            case 429 -> new ExchangeRateClientException(
-                    "Exchange rate API rate limit exceeded",
-                    HttpStatus.SERVICE_UNAVAILABLE
-            );
-            case 503 -> new RetryableException(
-                    response.status(),
-                    exception.getMessage(),
-                    response.request().httpMethod(),
-                    exception,
-                    (Long) null,
-                    response.request()
             );
             default -> new ExchangeRateClientException(
                     "Unexpected error occurred while communicating with exchange rate API",

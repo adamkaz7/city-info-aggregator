@@ -8,5 +8,6 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface CityMapper {
     @Mapping(target = "country", source = "address.country")
-    CityDTO toCityDTO(GeocodingResponseDTO geocodingResponseDTO);
+    @Mapping(target = "countryCode", source = "address.countryCode")
+    CityDTO toDto(GeocodingResponseDTO geocodingResponseDTO);
 }

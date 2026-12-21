@@ -19,7 +19,7 @@ import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -118,17 +118,19 @@ public class InfoServiceTest {
     }
 
     @Test
-    void getInfo_WikipediaClientError_ThrowsWikipediaClientException() {
+    void getInfo_WikipediaClientError_ThrowsPartialInfoDTO() {
         // given
         String city = "Unknown city";
-        when(wikipediaClient.getWikipedia(city)).thenThrow(new WikipediaClientException("City not found", HttpStatus.NOT_FOUND));
-        // when & then
-        WikipediaClientException exception = assertThrows(
-                WikipediaClientException.class,
-                () -> infoService.getInfo(city, "pl")
+        String countryCode = "pl";
+        when(wikipediaClient.getWikipedia(city)).thenThrow(
+                new WikipediaClientException("Wikipedia article not found", HttpStatus.NOT_FOUND)
         );
+        // when
+        InfoDTO result = infoService.getInfo(city, countryCode);
+        // then
         assertAll(
-                () -> assertEquals("City not found", exception.getMessage()),
+                () -> assertNull(result.wikipedia()),
+                () -> assertEquals(BigDecimal.ONE, result.exchangeRate().rate()),
                 () -> verify(wikipediaClient).getWikipedia(city),
                 () -> verifyNoInteractions(exchangeRateClient)
         );

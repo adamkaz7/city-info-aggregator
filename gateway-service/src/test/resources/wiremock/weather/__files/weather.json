@@ -1,0 +1,7 @@
+{
+  "temperature": 10.0,
+  "weatherCode": 0,
+  "windSpeed": 15.0,
+  "units": "metric",
+  "forecast": null
+}

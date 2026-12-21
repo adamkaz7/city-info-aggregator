@@ -41,10 +41,10 @@ public class CityServiceTest {
                 new GeocodingAddress("Polska", "pl")
         );
         CityDTO expected = new CityDTO(
-                "Łódź", "Polska", 51.7592, 19.4560
+                "Łódź", "Polska", "pl", 51.7592, 19.4560
         );
         when(geocodingClient.searchCity(city, "jsonv2", "1", 5)).thenReturn(List.of(response));
-        when(cityMapper.toCityDTO(response)).thenReturn(expected);
+        when(cityMapper.toDto(response)).thenReturn(expected);
         // when
         CityDTO result = cityService.getCity(city);
         // then

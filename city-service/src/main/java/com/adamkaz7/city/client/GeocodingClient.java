@@ -8,7 +8,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
-@FeignClient(name = "geocoding", url = "${geocoding.api.url}", configuration = GeocodingFeignConfig.class)
+@FeignClient(
+        name = "geocoding",
+        url = "${geocoding.api.url}",
+        configuration = GeocodingFeignConfig.class,
+        fallbackFactory = GeocodingFallbackFactory.class
+)
 public interface GeocodingClient {
     @GetMapping("/search")
     List<GeocodingResponseDTO> searchCity(

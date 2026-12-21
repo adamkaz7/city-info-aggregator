@@ -16,14 +16,20 @@ public class WeatherService {
     private final WeatherMapper weatherMapper;
 
     public WeatherDTO getWeather(double lat, double lon, String units) {
-        log.info("Fetching weather information for lat: {}, lon: {}", lat, lon);
+        log.info("Fetching weather information for lat: {}, lon: {}, units: {}", lat, lon, units);
+        if (!"metric".equals(units) && !"imperial".equals(units)) {
+            throw new IllegalArgumentException("Units must be metric or imperial");
+        }
+        boolean imperial = "imperial".equals(units);
         WeatherResponseDTO response = weatherClient.getWeather(
                 lat,
                 lon,
                 "temperature_2m,weather_code,wind_speed_10m",
                 "temperature_2m_max,temperature_2m_min,weather_code",
                 "auto",
-                3
+                3,
+                imperial ? "fahrenheit" : "celsius",
+                imperial ? "mph" : "kmh"
         );
         return weatherMapper.toDto(response, units);
     }

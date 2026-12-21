@@ -62,6 +62,8 @@ public class WeatherClientTest {
                 .withQueryParam("daily", equalTo(DAILY))
                 .withQueryParam("timezone", equalTo("auto"))
                 .withQueryParam("forecast_days", equalTo("3"))
+                .withQueryParam("temperature_unit", equalTo("celsius"))
+                .withQueryParam("wind_speed_unit", equalTo("kmh"))
                 .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader("Content-Type", "application/json")
@@ -81,7 +83,7 @@ public class WeatherClientTest {
         );
         // when
         WeatherResponseDTO result = weatherClient.getWeather(
-                LAT, LON, CURRENT, DAILY, "auto", 3
+                LAT, LON, CURRENT, DAILY, "auto", 3, "celsius", "kmh"
         );
         // then
         assertEquals(expected, result);
@@ -89,16 +91,16 @@ public class WeatherClientTest {
     }
 
     @Test
-    void getWeather_RateLimitExceeded_ThrowsWeatherClientException() {
+    void getWeather_RateLimitExceeded_ThrowsRetryableException() {
         // given
         wireMock.stubFor(get(urlPathEqualTo(FORECAST_PATH)).willReturn(aResponse().withStatus(429)));
         // when & then
-        WeatherClientException exception = assertThrows(
-                WeatherClientException.class,
-                () -> weatherClient.getWeather(LAT, LON, CURRENT, DAILY, "auto", 3)
+        RetryableException exception = assertThrows(
+                RetryableException.class,
+                () -> weatherClient.getWeather(LAT, LON, CURRENT, DAILY, "auto", 3, "celsius", "kmh")
         );
-        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, exception.getStatus());
-        wireMock.verify(1, getRequestedFor(urlPathEqualTo(FORECAST_PATH)));
+        assertEquals(429, exception.status());
+        wireMock.verify(2, getRequestedFor(urlPathEqualTo(FORECAST_PATH)));
     }
 
     @Test
@@ -120,7 +122,7 @@ public class WeatherClientTest {
                         .withBodyFile("weather.json")));
         // when
         WeatherResponseDTO result = weatherClient.getWeather(
-                LAT, LON, CURRENT, DAILY, "auto", 3
+                LAT, LON, CURRENT, DAILY, "auto", 3, "celsius", "kmh"
         );
         // then
         assertEquals(5.0, result.current().temperature());
@@ -135,7 +137,7 @@ public class WeatherClientTest {
         RetryableException exception = assertThrows(
                 RetryableException.class,
                 () -> weatherClient.getWeather(
-                        LAT, LON, CURRENT, DAILY, "auto", 3
+                        LAT, LON, CURRENT, DAILY, "auto", 3, "celsius", "kmh"
                 )
         );
         assertEquals(503, exception.status());

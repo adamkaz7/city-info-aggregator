@@ -62,14 +62,14 @@ public class WeatherServiceTest {
                         List.of(0)
                 )
         );
-        when(weatherClient.getWeather(lat, lon, current, daily, "auto", 3)).thenReturn(response);
+        when(weatherClient.getWeather(lat, lon, current, daily, "auto", 3, "celsius", "kmh")).thenReturn(response);
         when(weatherMapper.toDto(response, units)).thenReturn(expected);
         // when
         WeatherDTO result = weatherService.getWeather(lat, lon, units);
         // then
         assertAll(
                 () -> assertEquals(expected, result),
-                () -> verify(weatherClient).getWeather(lat, lon, current, daily, "auto", 3),
+                () -> verify(weatherClient).getWeather(lat, lon, current, daily, "auto", 3, "celsius", "kmh"),
                 () -> verify(weatherMapper).toDto(response, units)
         );
     }
@@ -82,7 +82,7 @@ public class WeatherServiceTest {
         String unit = "metric";
         String current = "temperature_2m,weather_code,wind_speed_10m";
         String daily = "temperature_2m_max,temperature_2m_min,weather_code";
-        when(weatherClient.getWeather(lat, lon, current, daily, "auto", 3))
+        when(weatherClient.getWeather(lat, lon, current, daily, "auto", 3, "celsius", "kmh"))
                 .thenThrow(new WeatherClientException(
                         "Weather API rate limit exceeded",
                         HttpStatus.SERVICE_UNAVAILABLE
@@ -94,7 +94,7 @@ public class WeatherServiceTest {
         );
         assertAll(
                 () -> assertEquals(HttpStatus.SERVICE_UNAVAILABLE, exception.getStatus()),
-                () -> verify(weatherClient).getWeather(lat, lon, current, daily, "auto", 3),
+                () -> verify(weatherClient).getWeather(lat, lon, current, daily, "auto", 3,  "celsius", "kmh"),
                 () -> verifyNoInteractions(weatherMapper)
         );
     }

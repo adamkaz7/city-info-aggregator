@@ -71,17 +71,17 @@ public class GeocodingClientTest {
     }
 
     @Test
-    void searchCity_RateLimitExceeded_ThrowsGeocodingClientException() {
+    void searchCity_RateLimitExceeded_ThrowsRetryableException() {
         // given
         wireMock.stubFor(get(urlPathEqualTo(SEARCH_PATH))
                 .willReturn(aResponse().withStatus(429)));
         // when & then
-        GeocodingClientException exception = assertThrows(
-                GeocodingClientException.class,
+        RetryableException exception = assertThrows(
+                RetryableException.class,
                 () -> geocodingClient.searchCity(CITY, "jsonv2", "1", 5)
         );
-        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, exception.getStatus());
-        wireMock.verify(1, getRequestedFor(urlPathEqualTo(SEARCH_PATH)));
+        assertEquals(429, exception.status());
+        wireMock.verify(2, getRequestedFor(urlPathEqualTo(SEARCH_PATH)));
     }
 
     @Test

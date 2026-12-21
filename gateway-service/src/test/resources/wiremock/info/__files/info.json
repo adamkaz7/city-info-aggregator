@@ -1,0 +1,15 @@
+{
+  "wikipedia": {
+    "title": "Paryż",
+    "description": "Stolica Francji",
+    "extract": "Opis miasta",
+    "imageUrl": null,
+    "pageUrl": null
+  },
+  "exchangeRate": {
+    "date": "2026-12-14",
+    "base": "EUR",
+    "quote": "PLN",
+    "rate": 4.25
+  }
+}

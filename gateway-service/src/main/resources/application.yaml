@@ -1,6 +1,41 @@
 spring:
   application:
     name: gateway-service
+  cloud:
+    openfeign:
+      circuitbreaker:
+        enabled: true
+      client:
+        config:
+          default:
+            connect-timeout: 1000
+            read-timeout: 20000
+    circuitbreaker:
+      resilience4j:
+        disable-thread-pool: true
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 4
+        minimum-number-of-calls: 4
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 2
+        ignore-exception-predicate: com.adamkaz7.gateway.exception.ClientErrorPredicate
 
 server:
   port: 8081
+
+city:
+  api:
+    url: http://localhost:8080
+
+weather:
+  api:
+    url: http://localhost:8083
+
+info:
+  api:
+    url: http://localhost:8082

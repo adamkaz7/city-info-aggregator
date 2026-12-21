@@ -6,7 +6,12 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-@FeignClient(name = "weather", url = "${weather.api.url}", configuration = WeatherFeignConfig.class)
+@FeignClient(
+        name = "weather",
+        url = "${weather.api.url}",
+        configuration = WeatherFeignConfig.class,
+        fallbackFactory = WeatherFallbackFactory.class
+)
 public interface WeatherClient {
     @GetMapping("/v1/forecast")
     WeatherResponseDTO getWeather(
@@ -15,6 +20,8 @@ public interface WeatherClient {
             @RequestParam String current,
             @RequestParam String daily,
             @RequestParam String timezone,
-            @RequestParam("forecast_days") int forecastDays
+            @RequestParam("forecast_days") int forecastDays,
+            @RequestParam("temperature_unit") String temperatureUnit,
+            @RequestParam("wind_speed_unit") String windSpeedUnit
     );
 }

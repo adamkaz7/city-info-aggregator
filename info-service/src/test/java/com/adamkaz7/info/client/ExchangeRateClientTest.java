@@ -67,17 +67,17 @@ public class ExchangeRateClientTest {
     }
 
     @Test
-    void getExchangeRate_RateLimitExceeded_ThrowsExchangeRateClientException() {
+    void getExchangeRate_RateLimitExceeded_ThrowsRetryableException() {
         // given
         wireMock.stubFor(get(urlPathEqualTo(PATH))
                 .willReturn(aResponse().withStatus(429)));
         // when & then
-        ExchangeRateClientException exception = assertThrows(
-                ExchangeRateClientException.class,
+        RetryableException exception = assertThrows(
+                RetryableException.class,
                 () -> exchangeRateClient.getExchangeRate(BASE, QUOTE)
         );
-        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, exception.getStatus());
-        wireMock.verify(1, getRequestedFor(urlPathEqualTo(PATH)));
+        assertEquals(429, exception.status());
+        wireMock.verify(2, getRequestedFor(urlPathEqualTo(PATH)));
     }
 
     @Test

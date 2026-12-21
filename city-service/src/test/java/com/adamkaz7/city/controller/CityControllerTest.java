@@ -28,7 +28,7 @@ public class CityControllerTest {
         // given
         String city = "Łódź";
         CityDTO cityDTO = new CityDTO(
-                "Łódź", "Polska", 51.7592, 19.4560
+                "Łódź", "Polska", "pl", 51.7592, 19.4560
         );
         when(cityService.getCity(city)).thenReturn(cityDTO);
         // when & then

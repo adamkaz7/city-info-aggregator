@@ -14,7 +14,6 @@ public class GeocodingFeignConfig {
     }
 
     @Bean
-    @Profile("wiremock")
     public Retryer geocodingRetryer() {
         return new Retryer.Default(1000, 1000, 2);
     }

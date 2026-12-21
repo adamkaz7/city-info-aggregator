@@ -15,25 +15,24 @@ public class WeatherErrorDecoder implements ErrorDecoder {
     public Exception decode(String methodKey, Response response) {
         FeignException exception = FeignException.errorStatus(methodKey, response);
         log.warn("Weather client error. Method: {}, Status: {}", methodKey, response.status());
-        return switch (response.status()) {
-            case 403 -> new WeatherClientException(
-                    "Weather API refused the request",
-                    HttpStatus.BAD_GATEWAY
-            );
-            case 429 -> new WeatherClientException(
-                    "Weather API rate limit exceeded",
-                    HttpStatus.SERVICE_UNAVAILABLE
-            );
-            case 503 -> new RetryableException(
-                    response.status(),
+        int status = response.status();
+        if (status == 429 || (status >= 500 && status < 600)) {
+            return new RetryableException(
+                    status,
                     exception.getMessage(),
                     response.request().httpMethod(),
                     exception,
                     (Long) null,
                     response.request()
             );
+        }
+        return switch (status) {
+            case 403 -> new WeatherClientException(
+                    "Geocoding API refused the request",
+                    HttpStatus.BAD_GATEWAY
+            );
             default -> new WeatherClientException(
-                    "Unexpected error occurred while communicating with weather API",
+                    "Unexpected error occurred while communicating with geocoding API",
                     HttpStatus.BAD_GATEWAY
             );
         };
